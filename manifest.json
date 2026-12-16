@@ -1,0 +1,31 @@
+{
+  "lang": "zh-CN",
+  "name": "欧小鸽の私人自习室",
+  "short_name": "欧小鸽の私人自习室",
+  "description": "用番茄钟专注学习，管理任务，查看打卡和近七天学习统计。",
+  "start_url": "./timer.html",
+  "display": "standalone",
+  "scope": "./",
+  "background_color": "#fff0f5",
+  "theme_color": "#fff0f5",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

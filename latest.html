@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>打开新版自习室</title>
+  <style>
+    body { background: #fff4f7; color: #513748; font: 16px system-ui; margin: 12vh auto; width: min(88vw, 36rem); }
+    a { color: #873b5b; }
+  </style>
+</head>
+<body>
+  <h1>正在打开新版自习室</h1>
+  <p>正在检查页面版本，学习记录和收藏会保留。</p>
+  <p><a id="study-entry" href="./timer.html?v=studio-13#/study">进入自习室</a></p>
+  <script>
+    (async () => {
+      const link = document.getElementById("study-entry");
+      const target = new URL(link.href);
+      if (location.hash.startsWith("#/")) target.hash = location.hash;
+      link.href = target.href;
+      const timeout = new Promise(resolve => setTimeout(resolve, 8000));
+      async function update() {
+        if (!("serviceWorker" in navigator)) return;
+        const registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+        await registration.update().catch(() => {});
+        const worker = registration.installing ?? registration.waiting;
+        if (!worker || worker.state === "activated") return;
+        await new Promise(resolve => {
+          const finish = () => {
+            if (["activated", "redundant"].includes(worker.state)) resolve();
+          };
+          worker.addEventListener("statechange", finish);
+          finish();
+        });
+      }
+      await Promise.race([update().catch(() => {}), timeout]);
+      location.replace(target.href);
+    })();
+  </script>
+</body>
+</html>
