@@ -290,34 +290,6 @@
 .room-scene[data-motion="on"] .studio-role-artwork { animation: room-breathe 6s ease-in-out infinite; }
 .room-scene:is([data-action="greet"], [data-action="celebrate"]) .studio-role-artwork { animation: room-greet .65s ease both; }
 .room-scene[data-action="stretch"] .studio-role-artwork { animation: room-stretch 1.35s ease both; }
-.plush-eyelid {
-  position: absolute;
-  width: 4.8%;
-  height: 9.2%;
-  top: 41.5%;
-  left: 37.3%;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #e9e1d6 42%, #f1e9df 67%, transparent 73%);
-}
-.plush-eyelid::after {
-  content: "";
-  position: absolute;
-  inset: 46% 21% 38%;
-  border-bottom: .16cqw solid #574746;
-  border-radius: 50%;
-}
-.plush-eyelid:last-child { left: 60.7%; }
-[data-character="cinnamoroll"] .plush-eyelid { top: 50%; left: 38%; }
-[data-character="cinnamoroll"] .plush-eyelid:last-child { left: 62%; }
-[data-character="cinnamoroll"] .plush-eyelid::after { border-color: #668eb2; }
-.room-scene[data-motion="on"] .plush-eyelid { animation: studio-brief-blink 7.2s linear infinite; }
-.room-scene[data-phase="longBreak"][data-motion="on"] .plush-eyelid { animation: none; opacity: 1; }
-@keyframes studio-brief-blink {
-  0%, 94%, 98%, 100% { opacity: 0; }
-  95%, 97% { opacity: 1; }
-}
 .garden-plant-art {
   width: 10cqw;
   height: 11cqw;
@@ -574,7 +546,6 @@
 .room-character-anchor.has-reading-pose .companion-reading { opacity: 0; }
 .room-scene[data-motion="on"][data-action="read"] .room-character-anchor.has-reading-pose .study-art-character { opacity: 0; }
 .room-scene[data-motion="on"][data-action="read"] .room-character-anchor.has-reading-pose .companion-reading { opacity: 1; }
-.room-scene[data-action="read"] .plush-eyelid { opacity: 0; animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .room-character-anchor.has-reading-pose .study-art-character { transition: none; }
 }
@@ -740,3 +711,7 @@
   0%, 8%, 93%, 100% { opacity: 0; }
   22%, 82% { opacity: 1; }
 }
+
+[data-focus-lock="true"] :is(.focus-presets, .focus-duration) { display: none; }
+.furniture-image-wrap > [hidden] { display: none; }
+.furniture-image-wrap small { display: grid; min-height: 130px; place-items: center; }

@@ -76,6 +76,9 @@ const StudyData = (() => {
     }
   }
 
+  const emptyReading = () => ({ favorites: [], days: {} });
+  const emptyEnglish = () => ({ newGoal: 10, reviewGoal: 20, words: {}, days: {}, custom: {} });
+
   function initialState() {
     const balance = readLegacy("coins", 0);
     const legacyStats = readLegacy("pomodoroStats", {});
@@ -109,6 +112,8 @@ const StudyData = (() => {
       dex: {},
       unlocked: [],
       readLetters: [],
+      reading: emptyReading(),
+      english: emptyEnglish(),
       legacy,
     };
   }
@@ -150,6 +155,8 @@ const StudyData = (() => {
         state = request.result ?? initialState();
         state.seedOrders ??= [];
         state.seeds ??= {};
+        state.reading ??= emptyReading();
+        state.english ??= emptyEnglish();
         if (!change) return;
         try {
           result = change(state, store, checkpoint?.result);
@@ -363,6 +370,27 @@ const StudyData = (() => {
       task.text.trim().length > 0 && task.text.length <= 60 && typeof task.done === "boolean";
   }
 
+  function validLearningExtras(data, object, whole, unique) {
+    const id = value => typeof value === "string" && /^[a-z0-9-]{1,80}$/.test(value);
+    const list = values => Array.isArray(values) && values.every(id) && unique(values);
+    const day = value => /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const shortText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
+    const { reading, english } = data;
+    if (reading !== undefined && (!object(reading) || !list(reading.favorites) ||
+        !object(reading.days) || !Object.entries(reading.days).every(([key, value]) => day(key) && list(value)))) return false;
+    if (english === undefined) return true;
+    const goal = value => whole(value) && value >= 1 && value <= 100;
+    return object(english) && goal(english.newGoal) && goal(english.reviewGoal) &&
+      object(english.words) && Object.entries(english.words).every(([key, entry]) =>
+        id(key) && object(entry) && whole(entry.level) && entry.level <= 5 && day(entry.due) && whole(entry.misses)) &&
+      object(english.days) && Object.entries(english.days).every(([key, entry]) =>
+        day(key) && object(entry) && list(entry.learned) && list(entry.reviewed)) &&
+      object(english.custom) && Object.entries(english.custom).every(([key, entry]) =>
+        /^custom-[a-z0-9-]{1,73}$/.test(key) && object(entry) &&
+        shortText(entry.word, 60) && shortText(entry.meaning, 160) &&
+        (entry.example === undefined || shortText(entry.example, 240)));
+  }
+
   function validBackup(data) {
     const whole = value => Number.isSafeInteger(value) && value >= 0;
     const timestamp = value => whole(value) && value <= 253402300799999;
@@ -408,7 +436,7 @@ const StudyData = (() => {
         !Array.isArray(data.unlocked) || !data.unlocked.every(key => ["first-study", "first-bloom", "cloud-wish"].includes(key)) ||
         !Array.isArray(data.readLetters) || !data.readLetters.every(key => data.unlocked.includes(key)) ||
         !object(data.legacy)) return false;
-    return true;
+    return validLearningExtras(data, object, whole, unique);
   }
 
   function importBackup(state, backup, store) {
@@ -420,6 +448,8 @@ const StudyData = (() => {
     }
     state.seeds = structuredClone(backup.seeds ?? {});
     state.seedOrders = [...(backup.seedOrders ?? [])];
+    state.reading = structuredClone(backup.reading ?? emptyReading());
+    state.english = structuredClone(backup.english ?? emptyEnglish());
     state.tasks = state.tasks.map(task => ({ id: String(task.id), text: task.text, done: task.done }));
   }
 

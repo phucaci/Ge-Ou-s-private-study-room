@@ -37,10 +37,11 @@
     It does NOT appear on the page itself.
   -->
 
-  <link rel="stylesheet" href="timer.css?v=studio-13">
-  <link rel="stylesheet" href="scene.css?v=studio-13">
-  <link rel="stylesheet" href="feature.css?v=studio-13">
-  <link rel="stylesheet" href="workspace.css?v=studio-13">
+  <link rel="stylesheet" href="timer.css?v=studio-15">
+  <link rel="stylesheet" href="scene.css?v=studio-15">
+  <link rel="stylesheet" href="feature.css?v=studio-15">
+  <link rel="stylesheet" href="workspace.css?v=studio-15">
+  <link rel="stylesheet" href="learning-library.css?v=studio-15">
   <!--
     <link> connects this HTML file to our CSS file.
     rel="stylesheet" = "this link is a stylesheet"
@@ -48,7 +49,7 @@
   -->
 
   <!-- ── PWA: Progressive Web App support ── -->
-  <link rel="manifest" href="manifest.json?v=studio-13">
+  <link rel="manifest" href="manifest.json?v=studio-15">
   <!--
     manifest.json tells the browser how to "install" this app:
     - App name, icon, and colors shown on the home screen / taskbar
@@ -92,6 +93,8 @@
       <a href="#/room" data-route="room"><span aria-hidden="true">▧</span>我的房间</a>
       <a href="#/tasks" data-route="tasks"><span aria-hidden="true">✓</span>今日计划</a>
       <a href="#/stats" data-route="stats"><span aria-hidden="true">▤</span>学习统计</a>
+      <a href="#/literature" data-route="literature"><span aria-hidden="true">▥</span>文学长廊</a>
+      <a href="#/english" data-route="english"><span aria-hidden="true">Aa</span>英语小院</a>
       <a href="#/garden" data-route="garden"><span aria-hidden="true">✿</span>我的花园</a>
       <a href="#/shop" data-route="shop"><span aria-hidden="true">◇</span>商店</a>
       <a href="#/settings" data-route="settings"><span aria-hidden="true">⚙</span>设置与备份</a>
@@ -510,6 +513,7 @@
     </div>
 
     <!-- ---- TASK LIST: JS dynamically fills this with task items ---- -->
+    <p class="study-message">做完后，点任务旁的「完成」，它会移到「已完成」。</p>
     <div class="task-list" id="taskList">
       <!--
         Starts empty. When the page loads, loadTasks() runs and calls renderTasks(),
@@ -576,16 +580,105 @@
       <p id="backup-panel-message" class="study-message" role="status"></p>
     </section>
   </section>
+  <section class="library-page" data-pages="literature" hidden>
+    <div class="library-toolbar" aria-label="文学长廊栏目">
+      <button type="button" data-reading-mode="daily" aria-pressed="true">每日一诗</button>
+      <button type="button" data-reading-mode="browse" aria-pressed="false">诗库浏览</button>
+      <button type="button" data-reading-mode="history" aria-pressed="false">文学史</button>
+      <button type="button" data-reading-mode="notes" aria-pressed="false">文学知识</button>
+      <button type="button" data-reading-mode="favorites" aria-pressed="false">诗词收藏</button>
+    </div>
+    <div class="library-metrics" id="reading-metrics"></div>
+    <p class="library-status" id="reading-status" role="status"></p>
+    <div class="library-grid" id="reading-daily">
+      <article class="library-card library-poem">
+        <p class="library-meta" id="poem-date"></p>
+        <div id="poem-content" aria-live="polite"></div>
+        <div class="library-toolbar">
+          <button type="button" class="library-primary" id="poem-read">完成今日诵读</button>
+          <button type="button" id="poem-favorite" aria-pressed="false">收藏</button>
+          <button type="button" id="poem-next">再读一首</button>
+        </div>
+      </article>
+      <aside class="library-stack">
+        <article class="library-card" id="reading-note"></article>
+        <article class="library-card">
+          <h2>古籍检索</h2>
+          <p>在中文维基文库查阅古籍和诗词原文。</p>
+          <form class="library-toolbar" action="https://zh.wikisource.org/w/index.php" target="_blank" rel="noopener">
+            <input name="search" aria-label="古籍或诗词关键词" placeholder="书名、篇名或作者" required>
+            <button type="submit">查找原文</button>
+          </form>
+        </article>
+      </aside>
+    </div>
+    <section class="library-card" id="reading-list" hidden>
+      <h2 id="reading-list-title"></h2>
+      <input type="search" id="poem-search" aria-label="检索诗库" placeholder="搜索诗名、作者或诗句">
+      <div class="library-list" id="reading-results"></div>
+    </section>
+  </section>
+  <section class="library-page" data-pages="english" hidden>
+    <div class="library-metrics" id="english-metrics"></div>
+    <p class="library-status" id="english-status" role="status"></p>
+    <div class="library-grid">
+      <section class="library-card">
+        <h2>每日单词计划</h2>
+        <div id="english-progress"></div>
+        <div class="library-toolbar">
+          <button type="button" class="library-primary" data-word-mode="new">学习新词</button>
+          <button type="button" data-word-mode="review">复习到期词</button>
+          <button type="button" data-word-mode="mistakes">错词本</button>
+        </div>
+        <form class="library-toolbar library-goals" id="english-goals">
+          <label>每日新词 <input type="number" name="newGoal" min="1" max="100" required></label>
+          <label>每日复习 <input type="number" name="reviewGoal" min="1" max="100" required></label>
+          <button type="submit">保存目标</button>
+        </form>
+      </section>
+      <section class="library-card library-word">
+        <div class="library-heading"><h2>今日例词</h2><button type="button" id="english-speak">朗读</button></div>
+        <div id="english-daily"></div>
+      </section>
+      <section class="library-card">
+        <h2>词义自测</h2>
+        <p>从当前词库抽题，完成后查看正确率。</p>
+        <div class="library-toolbar">
+          <button type="button" data-quiz-size="10">10 题</button>
+          <button type="button" data-quiz-size="20">20 题</button>
+          <button type="button" data-quiz-size="40">40 题</button>
+        </div>
+      </section>
+      <section class="library-card">
+        <h2>词库</h2>
+        <p>可导入自己的单词表。每行写一个单词、中文释义与可选例句，用 Tab 键分隔。</p>
+        <div class="library-toolbar">
+          <button type="button" id="word-browse">浏览词库</button>
+          <label class="library-file">导入词表<input id="word-import" type="file" accept=".tsv,.txt,text/plain,text/tab-separated-values"></label>
+        </div>
+      </section>
+    </div>
+    <section class="library-card library-work" id="word-work" hidden>
+      <div class="library-heading">
+        <h2 id="word-work-title" tabindex="-1"></h2>
+        <button type="button" id="word-work-close">关闭</button>
+      </div>
+      <input type="search" id="word-search" aria-label="检索词库" placeholder="搜索单词或释义" hidden>
+      <div id="word-content"></div>
+    </section>
+  </section>
     </main>
   </div>
-  <script src="study-data.js?v=studio-13"></script>
-  <script src="timer.js?v=studio-13"></script>
-  <script src="study-clock.js?v=studio-13"></script>
-  <script src="art-catalog.js?v=studio-13"></script>
-  <script src="scene.js?v=studio-13"></script>
-  <script src="room-motion.js?v=studio-13"></script>
-  <script src="study-workspace.js?v=studio-13"></script>
-  <script src="workspace-nav.js?v=studio-13"></script>
+  <script src="study-data.js?v=studio-15"></script>
+  <script src="timer.js?v=studio-15"></script>
+  <script src="study-clock.js?v=studio-15"></script>
+  <script src="art-catalog.js?v=studio-15"></script>
+  <script src="scene.js?v=studio-15"></script>
+  <script src="room-motion.js?v=studio-15"></script>
+  <script src="study-workspace.js?v=studio-15"></script>
+  <script src="learning-library.js?v=studio-15"></script>
+  <script src="learning-pages.js?v=studio-15"></script>
+  <script src="workspace-nav.js?v=studio-15"></script>
   <!--
     <script src="..."> loads our JavaScript file.
     IMPORTANT: We put this at the BOTTOM of <body>, NOT in <head>.

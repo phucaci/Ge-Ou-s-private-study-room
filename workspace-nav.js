@@ -1,6 +1,7 @@
 (() => {
   const names = {
     study: "自习室", room: "我的房间", tasks: "今日计划", stats: "学习统计",
+    literature: "文学长廊", english: "英语小院",
     garden: "我的花园", shop: "商店", settings: "设置与备份",
   };
   const main = document.getElementById("workspace-main");
@@ -11,6 +12,7 @@
   const links = [...document.querySelectorAll("[data-route]")];
   main.querySelector(".study-panels").prepend(document.getElementById("settingsPanel"));
   let shown;
+  const blocked = (route, locked) => locked && route === "settings";
 
   function requested() {
     const route = location.hash.slice(2);
@@ -27,20 +29,19 @@
     const value = String(locked);
     document.body.dataset.focusLock = value;
     for (const link of links) {
-      if (link.dataset.route !== "study") link.setAttribute("aria-disabled", value);
+      if (link.dataset.route === "settings") link.setAttribute("aria-disabled", value);
     }
-    document.getElementById("room-character").disabled = locked;
   }
 
   function render(route, focus = false) {
     if (!StudyClock.current() && route !== "study") return;
     const locked = StudyClock.navigationLocked();
     markLocked(locked);
-    if (locked && route !== "study") {
+    if (blocked(route, locked)) {
       history.replaceState(null, "", "#/study");
       route = "study";
       notice.hidden = false;
-      notice.textContent = "学习中，请先暂停或结束计时，再打开其他页面。";
+      notice.textContent = "暂停或结束计时后，就可以修改设置。";
     }
     if (route === shown) return;
     shown = route;
@@ -62,9 +63,10 @@
 
   function navigate(route) {
     if (!Object.hasOwn(names, route)) return;
-    if (route !== "study" && (!StudyClock.current() || StudyClock.navigationLocked())) {
+    if (route !== "study" && !StudyClock.current()) return;
+    if (blocked(route, StudyClock.navigationLocked())) {
       notice.hidden = false;
-      notice.textContent = "学习中，请先暂停或结束计时，再打开其他页面。";
+      notice.textContent = "暂停或结束计时后，就可以修改设置。";
       return;
     }
     notice.hidden = true;

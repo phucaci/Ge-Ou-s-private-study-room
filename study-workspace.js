@@ -205,7 +205,19 @@
       for (const [id, item] of furnitureFor(field.select.value)) {
         const card = element("section", undefined, "study-entry");
         const image = furnitureImage(item, "furniture-preview");
-        card.append(element("h3", item.name), image);
+        const preview = element("div", undefined, "furniture-image-wrap");
+        const unavailable = element("small", "预览图暂不可用");
+        unavailable.hidden = true;
+        image.addEventListener("error", () => {
+          if (!item.art && !image.src.endsWith("-front.webp")) {
+            image.src = `./assets/studio/${item.room}-${item.type}-front.webp`;
+            return;
+          }
+          image.hidden = true;
+          unavailable.hidden = false;
+        });
+        preview.append(image, unavailable);
+        card.append(element("h3", item.name), preview);
         if (state.owned.includes(id)) card.append(element("p", "已拥有 · 去房间摆放"));
         else card.append(button(`购买 · ${item.price} 金币`, () => commit("shop", `${item.name}买好了，去房间摆上吧。`,
           draft => StudyData.buy(draft, id, StudyData.id(), Date.now())), state.wallet.coins < item.price));
@@ -380,7 +392,7 @@
     const status = document.getElementById("backup-panel-message");
     try {
       await StudyData.undoImport();
-      status.textContent = "已恢复导入前的学习、金币、收藏和花园数据。";
+      status.textContent = "已恢复导入前的存档。";
     } catch (error) {
       status.textContent = error.name === "Error" ? error.message : "未能恢复，现有记录保持。";
     }
@@ -394,7 +406,7 @@
     try {
       const backup = JSON.parse(await file.text());
       if (backup.format !== "study-room") throw new Error("请选择自习室导出的备份文件。");
-      if (!confirm("导入备份会替换当前学习、收藏和花园记录，确定继续？")) return;
+      if (!confirm("导入备份会替换当前存档，包括阅读和单词记录，确定继续？")) return;
       await StudyData.write((draft, store) => StudyData.importBackup(draft, backup.state, store));
       if (backup.preferences && typeof backup.preferences === "object") {
         for (const key of preferenceKeys) {

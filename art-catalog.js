@@ -45,7 +45,9 @@ const StudyArt = (() => {
         const props = document.createElement("section");
         props.className = "study-desk-props";
         props.setAttribute("aria-hidden", "true");
-        for (const name of ["notebook", "pencil", "mug"]) {
+        const hasPaintedMug = !wide && ["strawberry", "cloud"].includes(theme);
+        const propsOnDesk = hasPaintedMug ? ["notebook", "pencil"] : ["notebook", "pencil", "mug"];
+        for (const name of propsOnDesk) {
           const prop = document.createElement("span");
           prop.className = `desk-${name}`;
           if (name === "mug") prop.append(document.createElement("i"));
@@ -91,14 +93,6 @@ const StudyArt = (() => {
       if (view === "front" && ["kitty", "cinnamoroll"].includes(character)) {
         mount(target, `${studioDirectory}${character}-reading.webp`, "study-art-character companion-reading",
           () => anchor.classList.add("has-reading-pose"));
-      }
-      if (studyPlush && character !== "melody") {
-        for (let index = 0; index < 2; index += 1) {
-          const eye = document.createElement("i");
-          eye.className = "plush-eyelid";
-          eye.setAttribute("aria-hidden", "true");
-          target.append(eye);
-        }
       }
     });
   }

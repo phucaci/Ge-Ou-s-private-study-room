@@ -1,7 +1,7 @@
 const ROOT = new URL(self.registration.scope);
 const CACHE_PREFIX = `private-study:${ROOT.pathname}:`;
-const CACHE_NAME = CACHE_PREFIX + "v19";
-const assetVersion = "?v=studio-13";
+const CACHE_NAME = CACHE_PREFIX + "v21";
+const assetVersion = "?v=studio-15";
 const shell = [
   "timer.html", "latest.html", "icon-192.png", "icon-512.png", "icon-maskable.png", "pet.html",
   ...[
@@ -25,6 +25,7 @@ const shell = [
     ["portrait", "plant"].map(type => `assets/studio/${type}-${plant}.webp`)),
   ...[
     "timer.css", "scene.css", "feature.css", "study-data.js", "timer.js", "study-clock.js",
+    "learning-library.css", "learning-library.js", "learning-pages.js",
     "art-catalog.js", "scene.js", "workspace-nav.js", "workspace.css", "room-motion.js", "study-workspace.js", "manifest.json",
   ].map(file => file + assetVersion),
 ];

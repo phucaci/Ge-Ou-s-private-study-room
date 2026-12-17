@@ -34,7 +34,8 @@
     randomTimer = setTimeout(() => {
       if (token !== generation) return;
       const actions = scene.querySelector(".has-reading-pose") ? [...studyActions, ["read", 6500]] : studyActions;
-      const choices = actions.filter(([action]) => action !== previousAction);
+      const choices = actions.filter(([action]) => action !== previousAction &&
+        (action !== "drink" || scene.querySelector(".desk-mug")));
       const [action, duration] = choices[Math.floor(Math.random() * choices.length)];
       previousAction = action;
       play(action, duration, 1);
@@ -72,7 +73,7 @@
   new MutationObserver(() => {
     sync();
     if (scene.dataset.phase === "done") play("celebrate", 720, 3);
-    if (scene.dataset.phase === "shortBreak") play("drink", 2350, 3);
+    if (scene.dataset.phase === "shortBreak" && scene.querySelector(".desk-mug")) play("drink", 2350, 3);
   }).observe(scene, { attributeFilter: ["data-phase"] });
   scene.addEventListener("click", event => {
     if (event.target.closest(".room-character-anchor")) play("greet", 650, 2);
