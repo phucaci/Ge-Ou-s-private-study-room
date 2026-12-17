@@ -3,6 +3,21 @@ const StudyArt = (() => {
   const studioDirectory = "./assets/studio/";
   const roomThemes = ["strawberry", "cloud", "honey", "rose"];
   const characters = ["kitty", "cinnamoroll", "bear", "melody"];
+  const roomSamples = {
+    melody: { name: "玫瑰兔兔屋", front: "rose-front", iso: "rose-iso-wide" },
+    kuromi: {
+      name: "紫月夜读屋",
+      front: "kuromi-preview-front",
+      iso: "kuromi-preview-iso",
+      furnishings: { cabinet: "紫月藏书柜", "side-table": "月影双层边几", stool: "暮紫绒面凳" },
+    },
+    pompompurin: {
+      name: "焦糖布丁屋",
+      front: "pompompurin-preview-front",
+      iso: "pompompurin-preview-iso",
+      furnishings: { cabinet: "焦糖甜点柜", "side-table": "焦糖滴边几", stool: "布丁软凳" },
+    },
+  };
   const gardenArt = {
     meadow: "meadow-garden",
     bridge: "bridge-garden",
@@ -97,5 +112,5 @@ const StudyArt = (() => {
     });
   }
 
-  return { placeRoom, placeCharacter };
+  return { placeRoom, placeCharacter, roomSamples };
 })();

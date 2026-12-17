@@ -160,8 +160,10 @@
   }
 
   function drawShop(state) {
-    const coin = element("span", "🪙");
-    coin.setAttribute("aria-hidden", "true");
+    const coin = element("img", undefined, "study-coin-icon");
+    coin.src = "./assets/studio/coin-facepalm.svg";
+    coin.alt = "";
+    coin.width = coin.height = 26;
     wallet.setAttribute("aria-label", `${state.wallet.coins} 枚金币`);
     wallet.replaceChildren(coin, document.createTextNode(` ${state.wallet.coins}`));
     const tabs = element("div", undefined, "shop-tabs");
@@ -176,7 +178,10 @@
         const owned = state.owned.includes(id);
         const card = element("section", undefined, "study-entry");
         card.append(element("h3", `${item.icon} ${item.name}`));
-        if (owned) card.append(element("p", item.price ? "已解锁" : "免费"));
+        const sample = StudyArt.roomSamples[id];
+        if (sample) card.append(roomSample(id, item.name, sample));
+        if (item.previewOnly) card.append(element("p", "参考样例 · 暂未开放解锁"));
+        else if (owned) card.append(element("p", item.price ? "已解锁" : "免费"));
         else card.append(button(`解锁 · ${item.price} 金币`, () => commit("shop", `已解锁${item.name}。`, draft =>
           StudyData.buy(draft, id, StudyData.id(), Date.now())), state.wallet.coins < item.price));
         grid.append(card);
@@ -227,6 +232,46 @@
       return;
     }
     shop.replaceChildren(tabs, grid);
+  }
+
+  function roomSample(id, characterName, sample) {
+    const details = element("details", undefined, "shop-room-sample");
+    const frame = element("div", undefined, "shop-room-sample-frame");
+    const room = element("img", undefined, "shop-room-sample-background");
+    frame.append(room);
+    const plush = id === "melody" ? element("img", undefined, "shop-room-sample-plush") : null;
+    if (plush) {
+      plush.alt = "";
+      frame.append(plush);
+    }
+    const field = picker("视角", [["front", "正面"], ["iso", "斜俯视"]], "front");
+    const furniture = element("ul", undefined, "shop-room-sample-furniture");
+    const furnitureImages = Object.entries(sample.furnishings ?? {}).map(([kind, name]) => {
+      const item = element("li");
+      const image = element("img");
+      image.alt = "";
+      image.width = image.height = 400;
+      item.append(image, element("span", name));
+      furniture.append(item);
+      return [kind, image];
+    });
+    function showView() {
+      const view = field.select.value;
+      frame.dataset.view = view;
+      room.alt = `${characterName}的${sample.name} · ${field.select.selectedOptions[0].textContent}`;
+      room.src = `./assets/studio/${sample[view]}.webp`;
+      if (plush) plush.src = `./assets/studio/${id}-${view}.webp`;
+      for (const [kind, image] of furnitureImages) {
+        image.src = `./assets/studio/${id}-preview-${kind}-${view}.webp`;
+      }
+    }
+    details.addEventListener("toggle", () => {
+      if (details.open && !room.hasAttribute("src")) showView();
+    });
+    field.select.addEventListener("change", showView);
+    details.append(element("summary", sample.name), frame, field.wrapper);
+    if (furnitureImages.length) details.append(furniture);
+    return details;
   }
 
   function furnitureFor(room) {

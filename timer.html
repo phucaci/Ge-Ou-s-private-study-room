@@ -37,11 +37,11 @@
     It does NOT appear on the page itself.
   -->
 
-  <link rel="stylesheet" href="timer.css?v=studio-15">
-  <link rel="stylesheet" href="scene.css?v=studio-15">
-  <link rel="stylesheet" href="feature.css?v=studio-15">
-  <link rel="stylesheet" href="workspace.css?v=studio-15">
-  <link rel="stylesheet" href="learning-library.css?v=studio-15">
+  <link rel="stylesheet" href="timer.css?v=studio-25">
+  <link rel="stylesheet" href="scene.css?v=studio-25">
+  <link rel="stylesheet" href="feature.css?v=studio-25">
+  <link rel="stylesheet" href="workspace.css?v=studio-25">
+  <link rel="stylesheet" href="learning-library.css?v=studio-25">
   <!--
     <link> connects this HTML file to our CSS file.
     rel="stylesheet" = "this link is a stylesheet"
@@ -49,7 +49,7 @@
   -->
 
   <!-- ── PWA: Progressive Web App support ── -->
-  <link rel="manifest" href="manifest.json?v=studio-15">
+  <link rel="manifest" href="manifest.json?v=studio-25">
   <!--
     manifest.json tells the browser how to "install" this app:
     - App name, icon, and colors shown on the home screen / taskbar
@@ -580,56 +580,122 @@
       <p id="backup-panel-message" class="study-message" role="status"></p>
     </section>
   </section>
-  <section class="library-page" data-pages="literature" hidden>
-    <div class="library-toolbar" aria-label="文学长廊栏目">
-      <button type="button" data-reading-mode="daily" aria-pressed="true">每日一诗</button>
-      <button type="button" data-reading-mode="browse" aria-pressed="false">诗库浏览</button>
-      <button type="button" data-reading-mode="history" aria-pressed="false">文学史</button>
-      <button type="button" data-reading-mode="notes" aria-pressed="false">文学知识</button>
-      <button type="button" data-reading-mode="favorites" aria-pressed="false">诗词收藏</button>
+  <section class="library-page criticism-library" data-pages="literature" aria-labelledby="criticism-title" hidden>
+    <header>
+      <h2 id="criticism-title">古代文论库</h2>
+      <p class="library-meta">“中国古代文论经典导读”背诵篇目 · 2026年10月</p>
+    </header>
+    <div class="criticism-switcher" id="criticism-switcher" role="group" aria-label="选择篇目">
+      <button type="button" aria-pressed="true" aria-controls="criticism-chapter-1" title="刘勰《文心雕龙·神思》">神思</button>
+      <button type="button" aria-pressed="false" aria-controls="criticism-chapter-2" title="刘勰《文心雕龙·风骨》">风骨</button>
+      <button type="button" aria-pressed="false" aria-controls="criticism-chapter-3" title="刘勰《文心雕龙·比兴》">比兴</button>
+      <button type="button" aria-pressed="false" aria-controls="criticism-chapter-4" title="刘勰《文心雕龙·情采》">情采</button>
+      <button type="button" aria-pressed="false" aria-controls="criticism-chapter-5" title="钟嵘《诗品·序》">诗品·序</button>
+      <button type="button" aria-pressed="false" aria-controls="criticism-chapter-6" title="严羽《沧浪诗话·诗辨》">沧浪诗话·诗辨</button>
+      <button type="button" aria-pressed="false" aria-controls="criticism-chapter-7" title="虞集（旧题）《诗家一指·二十四品》选">诗家一指·二十四品</button>
     </div>
-    <div class="library-metrics" id="reading-metrics"></div>
-    <p class="library-status" id="reading-status" role="status"></p>
-    <div class="library-grid" id="reading-daily">
-      <article class="library-card library-poem">
-        <p class="library-meta" id="poem-date"></p>
-        <div id="poem-content" aria-live="polite"></div>
-        <div class="library-toolbar">
-          <button type="button" class="library-primary" id="poem-read">完成今日诵读</button>
-          <button type="button" id="poem-favorite" aria-pressed="false">收藏</button>
-          <button type="button" id="poem-next">再读一首</button>
-        </div>
-      </article>
-      <aside class="library-stack">
-        <article class="library-card" id="reading-note"></article>
-        <article class="library-card">
-          <h2>古籍检索</h2>
-          <p>在中文维基文库查阅古籍和诗词原文。</p>
-          <form class="library-toolbar" action="https://zh.wikisource.org/w/index.php" target="_blank" rel="noopener">
-            <input name="search" aria-label="古籍或诗词关键词" placeholder="书名、篇名或作者" required>
-            <button type="submit">查找原文</button>
-          </form>
-        </article>
-      </aside>
-    </div>
-    <section class="library-card" id="reading-list" hidden>
-      <h2 id="reading-list-title"></h2>
-      <input type="search" id="poem-search" aria-label="检索诗库" placeholder="搜索诗名、作者或诗句">
-      <div class="library-list" id="reading-results"></div>
-    </section>
+    <article class="library-card criticism-chapter" id="criticism-chapter-1" aria-labelledby="criticism-heading-1">
+      <h3 id="criticism-heading-1">刘勰《文心雕龙·神思》</h3>
+      <div class="criticism-text">
+        <p>古人云：“形在江海之上，心存魏阙之下。”神思之谓也。文之思也，其神远矣。故寂然凝虑，思接千载，悄焉动容，视通万里；吟咏之间，吐纳珠玉之声，眉睫之前，卷舒风云之色：其思理之致乎？故思理为妙，神与物游，神居胸臆，而志气统其关键；物沿耳目，而辞令管其枢机。枢机方通，则物无隐貌；关键将塞，则神有遁心。</p>
+        <p>是以陶钧文思，贵在虚静，疏瀹五藏，澡雪精神；积学以储宝，酌理以富才，研阅以穷照，驯致以怿辞，然后使玄解之宰，寻声律而定墨；独照之匠，窥意象而运斤：此盖驭文之首术，谋篇之大端。</p>
+        <p>夫神思方运，万涂竞萌，规矩虚位，刻镂无形；登山则情满于山，观海则意溢于海，我才之多少，将与风云而并驱矣。方其搦翰，气倍辞前；暨乎篇成，半折心始。何则？意翻空而易奇，言徵实而难巧也。是以意授于思，言授于意，密则无际，疏则千里；或理在方寸，而求之域表，或义在咫尺，而思隔山河：是以秉心养术，无务苦虑，含章司契，不必劳情也。</p>
+        <p>人之禀才，迟速异分，文之制体，大小殊功：相如含笔而腐毫，扬雄辍翰而惊梦，桓谭疾感于苦思，王充气竭于沉虑，张衡研京以十年，左思练都以一纪，虽有巨文，亦思之缓也。淮南崇朝而赋《骚》，枚皋应诏而成赋，子建援牍如口诵，仲宣举笔似宿构，阮瑀据案而制书，祢衡当食而草奏，虽有短篇，亦思之速也。</p>
+        <p>若夫骏发之士，心总要术，敏在虑前，应机立断；覃思之人，情饶歧路，鉴在疑后，研虑方定。机敏故造次而成功，虑疑故愈久而致绩。难易虽殊，并资博练；若学浅而空迟，才疏而徒速，以斯成器，未之前闻。是以临篇缀虑，必有二患：理郁者苦贫，辞溺者伤乱，然则博见为馈贫之粮，贯一为拯乱之药，博而能一，亦有助乎心力矣。</p>
+        <p>若情数诡杂，体变迁贸，拙辞或孕于巧义，庸事或萌于新意，视布于麻，虽云未贵，杼轴献功，焕然乃珍。至于思表纤旨，文外曲致，言所不追，笔固知止。至精而后阐其妙，至变而后通其数，伊挚不能言鼎，轮扁不能语斤，其微矣乎！</p>
+        <p>赞曰：神用象通，情变所孕。物以貌求，心以理应。</p>
+        <p>刻镂声律，萌芽比兴。结虑司契，垂帷制胜。</p>
+      </div>
+    </article>
+    <article class="library-card criticism-chapter" id="criticism-chapter-2" aria-labelledby="criticism-heading-2" hidden>
+      <h3 id="criticism-heading-2">刘勰《文心雕龙·风骨》</h3>
+      <div class="criticism-text">
+        <p>《诗》总六义，风冠其首，斯乃化感之本源，志气之符契也。是以怊怅述情，必始乎风；沈吟铺辞，莫先于骨。故辞之待骨，如体之树骸，情之含风，犹形之包气。结言端直，则文骨成焉；意气骏爽，则文风清焉。若丰藻克赡，风骨不飞，则振采失鲜，负声无力。是以缀虑裁篇，务盈守气，刚健既实，辉光乃新。其为文用，譬征鸟之使翼也。</p>
+        <p>故练于骨者，析辞必精；深乎风者，述情必显。捶字坚而难移，结响凝而不滞，此风骨之力也。若瘠义肥辞，繁杂失统，则无骨之徵也。思不环周，牵课乏气，则无风之验也。昔潘勗锡魏，思摹经典，群才韬笔，乃其骨髓峻也；相如赋仙，气号凌云，蔚为辞宗，乃其风力遒也。能鉴斯要，可以定文，兹术或违，无务繁采。</p>
+        <p>故魏文称：“文以气为主，气之清浊有体，不可力强而致。”故其论孔融，则云“体气高妙”；论徐干，则云“时有齐气”；论刘桢，则云“有逸气”。公干亦云：“孔氏卓卓，信含异气，笔墨之性，殆不可胜。”并重气之旨也。夫翚翟备色而翾翥百步，肌丰而力沈也；鹰隼乏采而翰飞戾天，骨劲而气猛也。文章才力，有似于此。若风骨乏采，则鸷集翰林；采乏风骨，则雉窜文囿：唯藻耀而高翔，固文笔之鸣凤也。</p>
+        <p>若夫熔铸经典之范，翔集子史之术，洞晓情变，曲昭文体，然后能孚甲新意，雕画奇辞。昭体故意新而不乱，晓变故辞奇而不黩。若骨采未圆，风辞未练，而跨略旧规，驰骛新作，虽获巧意，危败亦多。岂空结奇字，纰缪而成经乎？《周书》云：“辞尚体要，弗惟好异。”盖防文滥也。然文术多门，各适所好，明者弗授，学者弗师；于是习华随侈，流遁忘反。若能确乎正式，使文明以健，则风清骨峻，篇体光华。能研诸虑，何远之有哉！</p>
+        <p>赞曰：情与气偕，辞共体并。文明以健，珪璋乃聘。</p>
+        <p>蔚彼风力，严此骨鲠。才锋峻立，符采克炳。</p>
+      </div>
+    </article>
+    <article class="library-card criticism-chapter" id="criticism-chapter-3" aria-labelledby="criticism-heading-3" hidden>
+      <h3 id="criticism-heading-3">刘勰《文心雕龙·比兴》</h3>
+      <div class="criticism-text">
+        <p>《诗》文宏奥，包韫六义；毛公述《传》，独标兴体，岂不以风通（异）而赋同，比显而兴隐哉？故比者，附也；兴者，起也。附理者，切类以指事；起情者，依微以拟议。起情，故兴体以立；附理，故比例以生。比则畜愤以斥言，兴则环譬以讬讽。盖随时之义不一，故诗人之志有二也。</p>
+        <p>观夫兴之讬谕，婉而成章，称名也小，取类也大。关雎有别，故后妃方德；尸鸠贞一，故夫人象义。义取其贞，无疑于夷禽；德贵其别，不嫌于鸷鸟：明而未融，故发注而后见也。且何谓为比？盖写物以附意，飏言以切事者也。故金锡以喻明德，珪璋以譬秀民，螟蛉以类教诲，蜩螗以写号呼，浣衣以拟心忧，卷席以方志固：凡斯切象，皆比义也。至如“麻衣如雪”，“两骖如舞”，若斯之类，皆比类者也。衰楚信谗，而三闾忠烈，依《诗》制《骚》，讽兼比兴。炎汉虽盛，而辞人夸毗，讽刺道丧，故兴义销亡。于是赋颂先鸣，比体云构，纷纭杂遝，倍旧章矣。</p>
+        <p>夫比之为义，取类不常：或喻于声，或方于貌，或拟于心，或譬于事。宋玉《高唐》云：“纤条悲鸣，声似竽籁”，此比声之类也。枚乘《菟园》云：“焱焱纷纷，若尘埃之间白云”，此比貌之类也。贾生《鵩鸟》云：“祸之与福，何异纠纆”，此以物比理者也。王褒《洞箫》云：“优柔温润，如慈父之蓄（爱）子也”，此以声比心者也。马融《长笛》云：“繁缛络绎，范蔡之说也”，此以响比辩者也。张衡《南都》云：“起郑舞，茧曳绪”，此以容比物者也。若斯之类，辞赋所先，日用乎比，月忘乎兴，习小而弃大，所以文谢于周人也。至于扬班之伦，曹刘以下，图状山川，影写云物，莫不织综比义，以敷其华，惊听回视，资此效绩。又安仁《萤赋》云“流金在沙”，季鹰《杂诗》云“青条若总翠”，皆其义者也。故比类虽繁，以切至为贵，若刻鹄类鹜，则无所取焉。</p>
+        <p>赞曰：诗人比兴，触物圆览。物虽胡越，合则肝胆。</p>
+        <p>拟容取心，断辞必敢。攒杂咏歌，如川之澹。</p>
+      </div>
+    </article>
+    <article class="library-card criticism-chapter" id="criticism-chapter-4" aria-labelledby="criticism-heading-4" hidden>
+      <h3 id="criticism-heading-4">刘勰《文心雕龙·情采》</h3>
+      <div class="criticism-text">
+        <p>圣贤书辞，总称文章，非采而何？夫水性虚而沦漪结，木体实而花萼振，文附质也。虎豹无文，则鞟同犬羊；犀兕有皮，而色资丹漆，质待文也。若乃综述性灵，敷写器象，镂心鸟迹之中，织辞鱼网之上，其为彪炳，缛采名矣。</p>
+        <p>故立文之道，其理有三：一曰形文，五色是也；二曰声文，五音是也；三曰情文，五性是也。五色杂而成黼黻，五音比而成韶夏，五性发而为辞章，神理之数也。《孝经》垂典，丧言不文；故知君子常言，未尝质也。老子疾伪，故称“美言不信”，而五千精妙，则非弃美矣。庄周云“辩雕万物”，谓藻饰也。韩非云“艳乎辩说”，谓绮丽也。绮丽以艳说，藻饰以辩雕，文辞之变，于斯极矣。</p>
+        <p>研味《孝》《老》，则知文质附乎性情；详览《庄》《韩》，则见华实过乎淫侈。若择源于泾渭之流，按辔于邪正之路，亦可以驭文采矣。夫铅黛所以饰容，而盼倩生于淑姿；文采所以饰言，而辩丽本于情性。故情者文之经，辞者理之纬；经正而后纬成，理定而后辞畅：此立文之本源也。</p>
+        <p>昔诗人什篇，为情而造文；辞人赋颂，为文而造情。何以明其然？盖风雅之兴，志思蓄愤，而吟咏情性，以讽其上，此为情而造文也；诸子之徒，心非郁陶，苟驰夸饰，鬻声钓世，此为文而造情也。故为情者要约而写真，为文者淫丽而烦滥。而后之作者，采滥忽真，远弃风雅，近师辞赋，故体情之制日疏，逐文之篇愈盛。故有志深轩冕，而泛咏皋壤。心缠几务，而虚述人外。真宰弗存，翩其反矣。</p>
+        <p>夫桃李不言而成蹊，有实存也；男子树兰而不芳，无其情也。夫以草木之微，依情待实；况乎文章，述志为本。言与志反，文岂足征？是以联辞结采，将欲明理，采滥辞诡，则心理愈翳。固知翠纶桂饵，反所以失鱼。“言隐荣华”，殆谓此也。是以“衣锦褧衣”，恶文太章；贲象穷白，贵乎反本。夫能设模以位理，拟地以置心，心定而后结音，理正而后攡藻，使文不灭质，博不溺心，正采耀乎朱蓝，间色屏于红紫，乃可谓雕琢其章，彬彬君子矣。</p>
+        <p>赞曰：言以文远，诚哉斯验。心术既形，英华乃赡。</p>
+        <p>吴锦好渝，舜英徒艳。繁采寡情，味之必厌。</p>
+      </div>
+    </article>
+    <article class="library-card criticism-chapter" id="criticism-chapter-5" aria-labelledby="criticism-heading-5" hidden>
+      <h3 id="criticism-heading-5">钟嵘《诗品·序》</h3>
+      <div class="criticism-text">
+        <p>夫四言，文约意广，取效《风》、《骚》，便可多得。每苦文烦而意少，故世罕习焉。五言居文词之要，是众作之有滋味者也，故云会于流俗。岂不以指事造形，穷情写物，最为详切者邪！</p>
+        <p>故诗有三义焉：一曰兴，二曰比，三曰赋。文已尽而意有馀，兴也；因物喻志，比也；直书其事，寓言写物，赋也；弘斯三义，酌而用之，干之以风力，润之以丹彩，使詠之者无极，闻之者动心，是诗之至也。</p>
+        <p>若专用比兴，患在意深，意深则词踬。若但用赋体，患在意浮，意浮则文散。嬉成流移，文无止泊，有芜漫之累矣。</p>
+        <p>若乃春风春鸟，秋月秋蝉，夏云暑雨，冬月祁寒，斯四候之感诸诗者也。嘉会寄诗以亲，离群讬诗以怨。至于楚臣去境，汉妾辞宫，或骨横朔野，或魂逐飞蓬，或负戈外戍，杀气雄边；塞客衣单，孀闺泪尽；又士有解佩出朝，一去忘返；女有扬蛾入宠，再盼倾国：凡斯种种，感荡心灵，非陈诗何以展其义，非长歌何以骋其情？故曰：“《诗》可以群，可以怨。”使穷贱易安，幽居靡闷，莫尚于诗矣。</p>
+        <p>夫属词比事，乃为通谈。若乃经国文符，应资博古；撰德驳奏，宜穷往烈。至乎吟咏情性，亦何贵于用事？“思君如流水”，既是即目；“高台多悲风”，亦惟所见；“清晨登陇首”，羌无故实；“明月照积雪”，讵出经史？观古今胜语，多非补假，皆由直寻。</p>
+        <p>颜延、谢庄，尤为繁密，于时化之。故大明、泰始中，文章殆同书抄。近任昉、王元长等，词不贵奇，竞须新事。尔来作者，浸以成俗。遂乃句无虚语，语无虚字，拘挛补衲，蠹文已甚。但自然英旨，罕值其人。词既失高，则宜加事义。虽谢天才，且表学问，亦一理乎！</p>
+      </div>
+    </article>
+    <article class="library-card criticism-chapter" id="criticism-chapter-6" aria-labelledby="criticism-heading-6" hidden>
+      <h3 id="criticism-heading-6">严羽《沧浪诗话·诗辨》</h3>
+      <div class="criticism-text">
+        <p>大抵禅道惟在妙悟，诗道亦在妙悟。且孟襄阳学力下韩退之远甚，而其诗独出退之之上者，一味妙悟而已。惟悟乃为当行，乃为本色。然悟有浅深，有分限，之悟，有透彻之悟，有但得一知半解之悟。汉魏尚矣，不假悟也。谢灵运至盛唐诸公，透彻之悟也。他虽有悟者，皆非第一义也。</p>
+        <p>夫学诗者以识为主。入门须正，立志须高。以汉、魏、晋、盛唐为师，不作开元、天宝以下人物。若自退屈，即有下劣诗魔入其肺腑之间。由立志之不高也。行有未至，可加工力；路头一差，愈骛愈远，由入门之不正也。故曰：学其上，仅得其中；学其中，斯为下矣。又曰：见过于师，仅堪传授；见与师齐，减师半德也。</p>
+        <p>工夫须从上做下，不可从下做上。先须熟读《楚词》，朝夕讽咏，以为之本；及读《古诗十九首》，乐府四篇，李陵、苏武、汉、魏五言，皆须熟读；即以李、杜二集枕藉观之，如今人之治经；然后博取盛唐名家，酝酿胸中，久之自然悟入。虽学之不至，亦不失正路。此乃是从顶 寜页 上做来，谓之向上一路，谓之直截根源，谓之顿门，谓之单刀直入也。</p>
+        <p>夫诗有别材，非关书也；诗有别趣，非关理也。然非多读书，多穷理，则不能极其至。所谓不涉理路、不落言筌者上也。诗者，吟咏情性也。盛唐诸人，惟在兴趣，羚羊挂角，无迹可求。故其妙处，透彻玲珑，不可凑泊，如空中之音，相中之色，水中之月，镜中之象，言有尽而意无穷。</p>
+        <p>近代诸公乃作奇特解会，遂以文字为诗，以才学为诗，以议论为诗。夫岂不工，终非古人之诗也。盖于一唱三叹之音，有所歉焉。且其作多务使事，不问兴致；用字必有来历，押韵必有出处；读之反覆终篇，不知着到何在。其末流甚者，叫噪怒张，殊乖忠厚之风，殆以骂詈为诗。诗而至此，可谓一厄也，可谓不幸也。</p>
+      </div>
+    </article>
+    <article class="library-card criticism-chapter" id="criticism-chapter-7" aria-labelledby="criticism-heading-7" hidden>
+      <h3 id="criticism-heading-7">虞集（旧题）《诗家一指·二十四品》选</h3>
+      <div class="criticism-text">
+        <h4>平淡</h4>
+        <p>索处以默，妙机其微。领之太和，独鹤与飞。犹之惠风，荏苒在衣。阅音修篁，美目载归。过之非深，即之愈稀。脱有形似，握手以违。</p>
+        <h4>沉著</h4>
+        <p>绿杉野屋，落日气清。脱卷独步，时闻鸟声。鸿雁不来，之子远行。所思不远，若为平生。海风碧云，夜露月明。如有佳语，大河前横。</p>
+        <h4>典雅</h4>
+        <p>玉壶买春，赏花茅屋。坐中佳士，左右修竹。白云初晴，幽鸟相逐。眠云绿阴，上有飞瀑。落花无言，人淡如菊。书之岁华，其曰可读。</p>
+        <h4>劲健</h4>
+        <p>行神如空，行气如虹。巫峡千寻，走雪连风。敛真乳强，蓄微牢中。喻彼行健，是谓存雄。天地与立，神造攸同。期之已失，御之非终。</p>
+        <h4>自然</h4>
+        <p>俯拾即是，不取诸邻。俱道适往，着手成春。如逢花开，如瞻岁新。真与不夺，强得易贫。幽人空谷，过雨采蘋。薄言情悟，悠悠天钧。</p>
+        <h4>豪放</h4>
+        <p>观化匪禁，吞吐大荒。由道返气，素处以强。天风浪浪，海山苍苍。真力弥满，万象在旁。前招三辰，后引凤凰。晓看六鳌，濯足扶桑。</p>
+        <h4>超诣</h4>
+        <p>匪神之灵，匪几之微。如将白云，清风与归。远引莫至，迹之已非。少者道气，终与俗违。乱山乔木，碧苔芳晖。诵之思之，其声愈稀。</p>
+        <h4>流动</h4>
+        <p>若纳水輨，如转圆珠。夫岂可道，假体为愚。荒荒坤轴，悠悠天枢。载要其端，载同其符。超之神明，反之真无。往来真宰，是之谓乎。</p>
+      </div>
+    </article>
   </section>
   <section class="library-page" data-pages="english" hidden>
+    <div class="library-toolbar" aria-label="英语小院快捷入口">
+      <button type="button" class="library-primary" data-word-mode="new">开始背单词</button>
+      <button type="button" id="word-review" data-word-mode="review">复习</button>
+      <button type="button" id="word-browse">浏览和搜索六级词库</button>
+      <button type="button" id="word-notebook" data-word-mode="notebook">生词本</button>
+    </div>
     <div class="library-metrics" id="english-metrics"></div>
     <p class="library-status" id="english-status" role="status"></p>
     <div class="library-grid">
       <section class="library-card">
         <h2>每日单词计划</h2>
         <div id="english-progress"></div>
-        <div class="library-toolbar">
-          <button type="button" class="library-primary" data-word-mode="new">学习新词</button>
-          <button type="button" data-word-mode="review">复习到期词</button>
-          <button type="button" data-word-mode="mistakes">错词本</button>
-        </div>
         <form class="library-toolbar library-goals" id="english-goals">
           <label>每日新词 <input type="number" name="newGoal" min="1" max="100" required></label>
           <label>每日复习 <input type="number" name="reviewGoal" min="1" max="100" required></label>
@@ -650,10 +716,11 @@
         </div>
       </section>
       <section class="library-card">
-        <h2>词库</h2>
-        <p>可导入自己的单词表。每行写一个单词、中文释义与可选例句，用 Tab 键分隔。</p>
+        <h2>词库与导入</h2>
+        <p id="english-bank-info"></p>
+        <p>可导入 UTF-8 格式的词表。每行填写单词、中文释义与可选例句，用 Tab 键分隔。</p>
         <div class="library-toolbar">
-          <button type="button" id="word-browse">浏览词库</button>
+          <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">查看开源词库来源</a>
           <label class="library-file">导入词表<input id="word-import" type="file" accept=".tsv,.txt,text/plain,text/tab-separated-values"></label>
         </div>
       </section>
@@ -661,24 +728,34 @@
     <section class="library-card library-work" id="word-work" hidden>
       <div class="library-heading">
         <h2 id="word-work-title" tabindex="-1"></h2>
+        <button type="button" id="word-practice-notebook" data-word-mode="mistakes" hidden>复练生词</button>
         <button type="button" id="word-work-close">关闭</button>
       </div>
-      <input type="search" id="word-search" aria-label="检索词库" placeholder="搜索单词或释义" hidden>
+      <div class="library-toolbar word-filters" id="word-filters" hidden>
+        <input type="search" id="word-search" aria-label="检索词库" placeholder="搜索英文单词或中文释义">
+        <select id="word-list-source" aria-label="筛选词库">
+          <option value="all">全部词条</option>
+          <option value="cet6">六级词条</option>
+          <option value="custom">我的词表</option>
+        </select>
+      </div>
       <div id="word-content"></div>
+      <button type="button" id="word-more" hidden>显示更多</button>
     </section>
   </section>
     </main>
   </div>
-  <script src="study-data.js?v=studio-15"></script>
-  <script src="timer.js?v=studio-15"></script>
-  <script src="study-clock.js?v=studio-15"></script>
-  <script src="art-catalog.js?v=studio-15"></script>
-  <script src="scene.js?v=studio-15"></script>
-  <script src="room-motion.js?v=studio-15"></script>
-  <script src="study-workspace.js?v=studio-15"></script>
-  <script src="learning-library.js?v=studio-15"></script>
-  <script src="learning-pages.js?v=studio-15"></script>
-  <script src="workspace-nav.js?v=studio-15"></script>
+  <script src="study-data.js?v=studio-25"></script>
+  <script src="timer.js?v=studio-25"></script>
+  <script src="study-clock.js?v=studio-25"></script>
+  <script src="art-catalog.js?v=studio-25"></script>
+  <script src="scene.js?v=studio-25"></script>
+  <script src="room-motion.js?v=studio-25"></script>
+  <script src="study-workspace.js?v=studio-25"></script>
+  <script src="cet6-vocabulary.js?v=studio-25"></script>
+  <script src="learning-library.js?v=studio-25"></script>
+  <script src="learning-pages.js?v=studio-25"></script>
+  <script src="workspace-nav.js?v=studio-25"></script>
   <!--
     <script src="..."> loads our JavaScript file.
     IMPORTANT: We put this at the BOTTOM of <body>, NOT in <head>.

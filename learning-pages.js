@@ -1,20 +1,29 @@
 (() => {
-  const { poems, notes, periods, words } = LearningLibrary;
+  const { words } = LearningLibrary;
   const byId = id => document.getElementById(id);
-  const knownWords = new Set(words.map(entry => entry.word));
-  const readingModes = { browse: "诗库浏览", history: "文学史", notes: "文学知识", favorites: "诗词收藏" };
-  const wordModes = { new: "学习新词", review: "复习到期词", mistakes: "错词本", quiz: "词义自测", browse: "浏览词库" };
+  const starterWords = new Map(words.map(entry => [entry.word.toLowerCase(), entry]));
+  const cet6 = Cet6Vocabulary.map(([id, word, meaning, phonetic]) => {
+    const starter = starterWords.get(word.toLowerCase());
+    return { id: starter?.id ?? id, word, meaning, phonetic, example: starter?.example, source: "cet6" };
+  });
+  const cet6Words = new Set(cet6.map(entry => entry.word.toLowerCase()));
+  const builtInWords = [...cet6, ...words.filter(entry => !cet6Words.has(entry.word.toLowerCase()))];
+  const knownWords = new Set(builtInWords.map(entry => entry.word.toLowerCase()));
+  const wordModes = {
+    new: "学习新词", review: "复习", notebook: "生词本",
+    mistakes: "复练生词", quiz: "词义自测", browse: "浏览词库",
+  };
   const intervals = [1, 3, 7, 14, 30];
   let state;
   let day;
   let dailyIndex;
-  let readingMode = "daily";
-  let poemIndex;
   let queue = [];
   let wordMode;
   let wordRound = 0;
   let correct = 0;
   let quizTotal = 0;
+  const wordPageSize = 40;
+  let shownWords = wordPageSize;
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -59,77 +68,31 @@
     }
   }
 
-  function renderReading() {
-    const { days, favorites } = state.reading;
-    const completed = days[day] ?? [];
-    const poem = poems[poemIndex];
-    metrics("reading-metrics", [
-      ["今日诵读", completed.length ? "已完成" : "待阅读"],
-      ["累计阅读天数", Object.keys(days).length],
-      ["内置诗词", poems.length],
-      ["我的收藏", favorites.length],
-    ]);
-    byId("reading-daily").hidden = readingMode !== "daily";
-    byId("reading-list").hidden = readingMode === "daily";
-    if (readingMode !== "daily") {
-      renderReadingList();
-      return;
-    }
-    const favorite = favorites.includes(poem.id);
-    byId("poem-date").textContent = poemIndex === dailyIndex % poems.length ? `每日一诗 · ${day}` : "诗库选读";
-    byId("poem-content").replaceChildren(
-      element("h2", poem.title), element("p", `〔${poem.era}〕${poem.author}`, "library-meta"),
-      element("p", poem.lines, "poem-lines"), element("p", poem.note),
-    );
-    byId("poem-read").disabled = completed.includes(poem.id);
-    byId("poem-read").textContent = completed.includes(poem.id) ? "已完成诵读" : "完成今日诵读";
-    byId("poem-favorite").textContent = favorite ? "取消收藏" : "收藏";
-    byId("poem-favorite").setAttribute("aria-pressed", String(favorite));
-    const [topic, text] = notes[dailyIndex % notes.length];
-    byId("reading-note").replaceChildren(element("h2", "每日文学知识"), element("h3", topic), element("p", text));
-  }
-
-  function renderReadingList() {
-    byId("reading-list-title").textContent = readingModes[readingMode];
-    const search = byId("poem-search");
-    search.hidden = readingMode !== "browse" && readingMode !== "favorites";
-    const results = byId("reading-results");
-    if (search.hidden) {
-      const entries = readingMode === "history" ? periods.map(([era, title, text]) => [`${era} · ${title}`, text]) : notes;
-      results.replaceChildren(...entries.map(([title, text]) => {
-        const article = element("article");
-        article.append(element("h3", title), element("p", text));
-        return article;
-      }));
-      return;
-    }
-    const query = search.value.trim();
-    const matches = poems.filter(poem => (readingMode !== "favorites" || state.reading.favorites.includes(poem.id)) &&
-      [poem.title, poem.author, poem.era, poem.lines].some(text => text.includes(query)));
-    results.replaceChildren(...matches.map(poem => {
-      const row = element("article");
-      row.append(button(poem.title, () => {
-        poemIndex = poems.indexOf(poem);
-        selectReading("daily", false);
-        byId("poem-read").focus();
-      }), element("span", `${poem.era} · ${poem.author}`, "library-meta"));
-      return row;
-    }));
-    if (!matches.length) results.append(element("p", query ? "没有找到匹配的诗词。" : "收藏的诗词会出现在这里。"));
-  }
-
-  function selectReading(mode, resetPoem = true) {
-    readingMode = mode;
-    if (resetPoem && mode === "daily") poemIndex = dailyIndex % poems.length;
-    byId("poem-search").value = "";
-    for (const tab of document.querySelectorAll("[data-reading-mode]")) {
-      tab.setAttribute("aria-pressed", String(tab.dataset.readingMode === mode));
-    }
-    renderReading();
-  }
-
   function wordBank() {
-    return [...words, ...Object.entries(state.english.custom).map(([id, entry]) => ({ id, ...entry }))];
+    const custom = Object.entries(state.english.custom).map(([id, entry]) => ({ id, ...entry, source: "custom" }));
+    return [...builtInWords, ...custom];
+  }
+
+  function speak(word) {
+    if (!("speechSynthesis" in window)) {
+      showStatus("english", "当前浏览器无法朗读。");
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = "en-US";
+    utterance.onerror = event => {
+      if (!["interrupted", "canceled"].includes(event.error)) showStatus("english", "当前设备无法朗读这个单词。");
+    };
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utterance);
+  }
+
+  function wordTools(entry) {
+    const row = element("div", undefined, "library-word-tools");
+    row.append(element("p", entry.word, "library-headword"));
+    if (entry.phonetic) row.append(element("span", `/${entry.phonetic}/`, "library-pronunciation"));
+    row.append(button("朗读", () => speak(entry.word)));
+    return row;
   }
 
   function progress(label, count, goal) {
@@ -145,12 +108,16 @@
     const { words: saved, days, newGoal, reviewGoal } = state.english;
     const { learned = [], reviewed = [] } = days[day] ?? {};
     const bank = wordBank();
+    const unfamiliar = bank.filter(entry => saved[entry.id]?.misses > 0).length;
+    byId("word-notebook").textContent = `生词本（${unfamiliar}）`;
     const due = bank.filter(entry => saved[entry.id]?.due <= day && !reviewed.includes(entry.id)).length;
+    byId("word-review").textContent = `复习（${due}）`;
     const mastered = bank.filter(entry => saved[entry.id]?.level === intervals.length).length;
     metrics("english-metrics", [
       ["今日新词", `${learned.length} / ${newGoal}`], ["今日复习", `${reviewed.length} / ${reviewGoal}`],
       ["待复习", due], ["累计掌握", mastered], ["词库容量", bank.length],
     ]);
+    byId("english-bank-info").textContent = `内置 ${cet6.length.toLocaleString("zh-CN")} 个六级词条，含中文释义。词库和已保存的复习记录可以离线打开。`;
     byId("english-progress").replaceChildren(
       progress("新词", learned.length, newGoal), progress("复习", reviewed.length, reviewGoal),
     );
@@ -163,6 +130,7 @@
     byId("english-daily").replaceChildren(
       element("p", example.word, "library-headword"), element("p", example.meaning), element("p", example.example, "library-example"),
     );
+    if (wordMode === "notebook" && !byId("word-work").hidden) renderWordWork();
   }
 
   function shuffle(entries) {
@@ -182,7 +150,8 @@
     wordMode = mode;
     showStatus("english", "");
     switch (mode) {
-      case "new": queue = bank.filter(entry => !Object.hasOwn(saved, entry.id)).slice(0, Math.max(0, newGoal - learned.length)); break;
+      case "new": queue = bank.filter(entry => !Object.hasOwn(saved, entry.id))
+        .slice(0, learned.length < newGoal ? newGoal - learned.length : newGoal); break;
       case "review": queue = bank.filter(entry => saved[entry.id]?.due <= day && !reviewed.includes(entry.id))
         .slice(0, Math.max(0, reviewGoal - reviewed.length)); break;
       case "mistakes": queue = bank.filter(entry => saved[entry.id]?.misses > 0); break;
@@ -192,38 +161,74 @@
     byId("word-work").hidden = false;
     byId("word-work-title").textContent = wordModes[mode];
     byId("word-search").value = "";
-    byId("word-search").hidden = mode !== "browse";
+    byId("word-list-source").value = "all";
+    byId("word-list-source").hidden = mode === "notebook";
+    byId("word-filters").hidden = mode !== "browse" && mode !== "notebook";
+    shownWords = wordPageSize;
     renderWordWork();
-    byId("word-work-title").focus();
+    const panel = byId("word-work");
+    panel.scrollIntoView({ block: "nearest" });
+    (mode === "browse" ? byId("word-search") : byId("word-work-title")).focus();
   }
 
   function renderWordWork() {
     const host = byId("word-content");
     host.replaceChildren();
-    if (wordMode === "browse") {
+    const more = byId("word-more");
+    more.hidden = true;
+    const notebook = wordMode === "notebook";
+    const practice = byId("word-practice-notebook");
+    practice.hidden = !notebook;
+    if (wordMode === "browse" || notebook) {
       const query = byId("word-search").value.trim().toLowerCase();
-      const found = wordBank().filter(entry => entry.word.toLowerCase().includes(query) || entry.meaning.includes(query));
+      const source = byId("word-list-source").value;
+      const bank = notebook ? wordBank().filter(entry => state.english.words[entry.id]?.misses > 0) : wordBank();
+      const exact = entry => Number(entry.word.toLowerCase() === query);
+      const found = bank.filter(entry => (source === "all" || entry.source === source) &&
+        (entry.word.toLowerCase().includes(query) || entry.meaning.toLowerCase().includes(query)));
+      practice.disabled = !bank.length;
+      if (query) found.sort((first, second) => exact(second) - exact(first));
+      if (!found.length) {
+        host.append(element("p", notebook && !bank.length ? "背词时点「不会」，这个单词就会收藏到这里。" : "没有找到匹配的单词。"));
+        return;
+      }
       const list = element("ul", undefined, "word-bank-list");
-      for (const entry of found) list.append(element("li", `${entry.word} · ${entry.meaning}`));
-      host.append(found.length ? list : element("p", "没有找到匹配的单词。"));
+      for (const entry of found.slice(0, shownWords)) {
+        const item = element("li");
+        item.append(element("strong", entry.word));
+        if (entry.phonetic) item.append(element("span", `  /${entry.phonetic}/`, "library-pronunciation"));
+        item.append(element("p", entry.meaning));
+        list.append(item);
+      }
+      host.append(element("p", `已显示 ${Math.min(shownWords, found.length)} / ${found.length} 个词条`, "library-meta"), list);
+      more.hidden = found.length <= shownWords;
       return;
     }
     const entry = queue[0];
     if (!entry) {
       const empty = {
-        new: "今天的新词目标已完成，或词库里的新词已学完。",
-        review: "今天的复习目标已完成，或没有剩余的到期词。",
-        mistakes: "还没有需要复练的错词。",
+        new: "这组新词背完了。",
+        review: (state.english.days[day]?.reviewed.length ?? 0) >= state.english.reviewGoal
+          ? "今天的复习目标已完成。"
+          : "今天没有待复习的单词。新学的词到期后会出现在这里。",
+        mistakes: "这轮生词复练结束。点「不会」的单词仍在生词本里。",
         quiz: `本次答对 ${correct} / ${quizTotal} 题。`,
       };
       host.append(element("p", empty[wordMode]));
+      if (wordMode === "review" && Object.values(state.english.words).some(entry => entry.misses > 0)) {
+        host.append(button("复练生词", () => startWords("mistakes"), true));
+      }
+      if (wordMode === "new" && wordBank().some(item => !Object.hasOwn(state.english.words, item.id))) {
+        host.append(button("再背一组", () => startWords("new"), true));
+      }
       return;
     }
-    host.append(element("p", entry.word, "library-headword"));
     if (wordMode === "quiz") {
+      host.append(element("p", entry.word, "library-headword"));
       renderQuestion(host, entry);
       return;
     }
+    host.append(wordTools(entry));
     const answer = element("div");
     answer.hidden = true;
     answer.append(element("p", entry.meaning));
@@ -233,11 +238,14 @@
       answer.hidden = !answer.hidden;
       reveal.setAttribute("aria-expanded", String(!answer.hidden));
       reveal.textContent = answer.hidden ? "查看释义" : "隐藏释义";
-      choices.hidden = answer.hidden;
     });
     reveal.setAttribute("aria-expanded", "false");
-    choices.hidden = true;
-    for (const [label, remembered] of [["记住了", true], ["还需练习", false]]) {
+    const advance = () => {
+      queue.shift();
+      renderWordWork();
+      focusWordWork();
+    };
+    for (const [label, remembered] of [["会", true], ["不会", false]]) {
       choices.append(button(label, async () => {
         const round = wordRound;
         const mode = wordMode;
@@ -245,9 +253,18 @@
         const saved = await recordWord(entry.id, remembered, mode);
         if (round !== wordRound) return;
         if (saved) {
-          queue.shift();
-          renderWordWork();
-          focusWordWork();
+          if (remembered) {
+            advance();
+          } else {
+            answer.hidden = false;
+            reveal.hidden = true;
+            choices.hidden = true;
+            const feedback = element("p", "已收藏到生词本。");
+            feedback.setAttribute("role", "status");
+            const next = button("下一词", advance, true);
+            host.append(feedback, next);
+            next.focus();
+          }
         } else choices.querySelectorAll("button").forEach(option => { option.disabled = false; });
       }, remembered));
     }
@@ -283,7 +300,8 @@
   }
 
   function focusWordWork() {
-    (byId("word-content").querySelector("button") ?? byId("word-work-title")).focus();
+    const content = byId("word-content");
+    (content.querySelector(":scope > button, .library-toolbar > button") ?? byId("word-work-title")).focus();
   }
 
   function recordWord(id, remembered, mode) {
@@ -291,7 +309,7 @@
     const today = dateKey(now);
     return save("english", draft => {
       const english = draft.english;
-      const previous = english.words[id];
+      const previous = Object.hasOwn(english.words, id) ? english.words[id] : undefined;
       if ((mode === "new" && previous) || (mode === "review" && (!previous || previous.due > today))) return;
       const level = remembered ? Math.min((previous?.level ?? 0) + 1, intervals.length) : 0;
       now.setDate(now.getDate() + (level ? intervals[level - 1] : 0));
@@ -314,36 +332,55 @@
     if (today !== day) {
       day = today;
       dailyIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-      poemIndex = dailyIndex % poems.length;
     }
-    if (document.body.dataset.page === "literature") renderReading();
     if (document.body.dataset.page === "english") renderEnglish();
   }
 
-  document.querySelectorAll("[data-reading-mode]").forEach(tab => {
-    tab.addEventListener("click", () => selectReading(tab.dataset.readingMode));
-  });
-  byId("poem-search").addEventListener("input", renderReadingList);
-  byId("poem-next").addEventListener("click", () => {
-    poemIndex = (poemIndex + 1) % poems.length;
-    renderReading();
-  });
-  byId("poem-favorite").addEventListener("click", async () => {
-    const id = poems[poemIndex].id;
-    const add = !state.reading.favorites.includes(id);
-    if (await save("reading", draft => {
-      const favorites = draft.reading.favorites.filter(key => key !== id);
-      draft.reading.favorites = add ? [...favorites, id] : favorites;
-    })) showStatus("reading", add ? "已收藏。" : "已取消收藏。");
-  });
-  byId("poem-read").addEventListener("click", async () => {
-    const id = poems[poemIndex].id;
-    const today = dateKey();
-    if (await save("reading", draft => {
-      const entries = draft.reading.days[today] ??= [];
-      if (!entries.includes(id)) entries.push(id);
-    })) showStatus("reading", "已记录今日诵读。");
-  });
+  const chapterButtons = [...byId("criticism-switcher").querySelectorAll("button")];
+  for (const chapter of document.querySelectorAll(".criticism-chapter")) {
+    const heading = chapter.querySelector("h3");
+    const header = element("header", undefined, "criticism-chapter-header");
+    const passages = [...chapter.querySelectorAll(".criticism-text > p")].map((paragraph, index) => {
+      const label = `第 ${index + 1} 段`;
+      const reveal = button(`查看${label}`, () => {
+        paragraph.hidden = !paragraph.hidden;
+        reveal.setAttribute("aria-expanded", String(!paragraph.hidden));
+        reveal.textContent = `${paragraph.hidden ? "查看" : "遮住"}${label}`;
+      });
+      paragraph.id = `${chapter.id}-passage-${index + 1}`;
+      reveal.className = "criticism-reveal";
+      reveal.hidden = true;
+      reveal.setAttribute("aria-controls", paragraph.id);
+      reveal.setAttribute("aria-expanded", "false");
+      paragraph.before(reveal);
+      return { paragraph, reveal, label };
+    });
+    const mode = button("背诵模式", () => {
+      const practicing = mode.getAttribute("aria-pressed") !== "true";
+      mode.setAttribute("aria-pressed", String(practicing));
+      mode.textContent = practicing ? "退出背诵模式" : "背诵模式";
+      for (const { paragraph, reveal, label } of passages) {
+        paragraph.hidden = practicing;
+        reveal.hidden = !practicing;
+        reveal.textContent = `查看${label}`;
+        reveal.setAttribute("aria-expanded", "false");
+      }
+    });
+    mode.className = "criticism-recitation";
+    mode.setAttribute("aria-pressed", "false");
+    heading.before(header);
+    header.append(heading, mode);
+  }
+
+  for (const button of chapterButtons) {
+    button.addEventListener("click", () => {
+      for (const choice of chapterButtons) {
+        const selected = choice === button;
+        choice.setAttribute("aria-pressed", String(selected));
+        byId(choice.getAttribute("aria-controls")).hidden = !selected;
+      }
+    });
+  }
 
   document.querySelectorAll("[data-word-mode]").forEach(control => {
     control.addEventListener("click", () => startWords(control.dataset.wordMode));
@@ -357,7 +394,16 @@
     byId("word-work").hidden = true;
     document.querySelector('[data-word-mode="new"]').focus();
   });
-  byId("word-search").addEventListener("input", renderWordWork);
+  function resetWordResults() {
+    shownWords = wordPageSize;
+    renderWordWork();
+  }
+  byId("word-search").addEventListener("input", resetWordResults);
+  byId("word-list-source").addEventListener("change", resetWordResults);
+  byId("word-more").addEventListener("click", () => {
+    shownWords += wordPageSize;
+    renderWordWork();
+  });
   byId("english-goals").addEventListener("submit", async event => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
@@ -366,19 +412,7 @@
       draft.english.reviewGoal = Number(values.get("reviewGoal"));
     })) showStatus("english", "学习目标已保存。");
   });
-  byId("english-speak").addEventListener("click", () => {
-    if (!("speechSynthesis" in window)) {
-      showStatus("english", "当前浏览器无法朗读。");
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(words[dailyIndex % words.length].word);
-    utterance.lang = "en-US";
-    utterance.onerror = event => {
-      if (!["interrupted", "canceled"].includes(event.error)) showStatus("english", "当前设备无法朗读这个单词。");
-    };
-    speechSynthesis.cancel();
-    speechSynthesis.speak(utterance);
-  });
+  byId("english-speak").addEventListener("click", () => speak(words[dailyIndex % words.length].word));
   byId("word-import").addEventListener("change", async event => {
     const input = event.currentTarget;
     const file = input.files[0];

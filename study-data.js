@@ -23,6 +23,8 @@ const StudyData = (() => {
     cinnamoroll: { name: "玉桂狗", type: "character", price: 0, icon: "☁️" },
     bear: { name: "奶油小熊", type: "character", price: 60, icon: "🧸", retired: true },
     melody: { name: "美乐蒂", type: "character", price: 80, icon: "🌷" },
+    kuromi: { name: "库洛米", type: "character", icon: "🌙", previewOnly: true },
+    pompompurin: { name: "布丁狗", type: "character", icon: "🍮", previewOnly: true },
     "pink-bow": { name: "草莓蝴蝶结", type: "clothing", price: 40, icon: "🎀" },
     "blue-desk": { name: "蓝白书桌", type: "desk", price: 100, icon: "🪑" },
     "star-lamp": { name: "星星台灯", type: "lamp", price: 60, icon: "💡" },
@@ -276,7 +278,7 @@ const StudyData = (() => {
     if (!Object.hasOwn(items, id)) throw new Error("此商品当前不可购买。");
     if (state.owned.includes(id) || state.purchases.some(purchase => purchase.id === purchaseId)) return;
     const item = items[id];
-    if (item.retired || roomFurniture[item.room]?.retired) throw new Error("此商品当前不可购买。");
+    if (item.previewOnly || item.retired || roomFurniture[item.room]?.retired) throw new Error("此商品当前不可购买。");
     if (state.wallet.coins < item.price) throw new Error("金币不足。");
     state.wallet.coins -= item.price;
     state.owned.push(id);

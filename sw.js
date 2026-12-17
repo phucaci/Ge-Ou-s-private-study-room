@@ -1,15 +1,19 @@
 const ROOT = new URL(self.registration.scope);
 const CACHE_PREFIX = `private-study:${ROOT.pathname}:`;
-const CACHE_NAME = CACHE_PREFIX + "v21";
-const assetVersion = "?v=studio-15";
+const CACHE_NAME = CACHE_PREFIX + "v31";
+const assetVersion = "?v=studio-25";
 const shell = [
   "timer.html", "latest.html", "icon-192.png", "icon-512.png", "icon-maskable.png", "pet.html",
+  "assets/studio/coin-facepalm.svg",
   ...[
     "strawberry-iso-wide", "cloud-iso-wide", "rose-front", "rose-iso-wide", "honey-iso-wide",
     "melody-front", "melody-iso", "kitty-reading", "cinnamoroll-reading", "cabinet-display", "cabinet-drawers",
     "plant-lavender", "plant-peach", "portrait-lavender", "portrait-peach",
     "meadow-garden", "garden-pot", "garden-tree-pot", "honey-front", "honey-iso", "bridge-garden", "stars-garden",
   ].map(name => `assets/studio/${name}.webp`),
+  ...["kuromi", "pompompurin"].flatMap(role =>
+    ["", "cabinet-", "side-table-", "stool-"].flatMap(piece =>
+      ["front", "iso"].map(view => `assets/studio/${role}-preview-${piece}${view}.webp`))),
   ...["strawberry", "cloud", "honey", "rose"].flatMap(room =>
     ["side-table", "stool"].flatMap(item =>
       ["front", "iso"].map(view => `assets/studio/${room}-${item}-${view}.webp`))),
@@ -25,7 +29,7 @@ const shell = [
     ["portrait", "plant"].map(type => `assets/studio/${type}-${plant}.webp`)),
   ...[
     "timer.css", "scene.css", "feature.css", "study-data.js", "timer.js", "study-clock.js",
-    "learning-library.css", "learning-library.js", "learning-pages.js",
+    "learning-library.css", "learning-library.js", "learning-pages.js", "cet6-vocabulary.js",
     "art-catalog.js", "scene.js", "workspace-nav.js", "workspace.css", "room-motion.js", "study-workspace.js", "manifest.json",
   ].map(file => file + assetVersion),
 ];
