@@ -571,6 +571,27 @@
   --room-control: #fce4e4;
   --room-surface: #fff0e8;
 }
+[data-theme="kuromi"].study-room {
+  --bg: #f5edf8;
+  --card-bg: #fcf8fd;
+  --divider: #e5d4ea;
+  --text: #503657;
+  --accent: #9b65a4;
+  --accent-dk: #74447f;
+  --room-control: #eddcf3;
+  --room-surface: #f0e3f4;
+}
+[data-theme="pompompurin"].study-room {
+  --bg: #fff3dc;
+  --card-bg: #fffbf0;
+  --divider: #f0deba;
+  --text: #644628;
+  --accent: #a86829;
+  --accent-dk: #81501e;
+  --room-control: #f8e6bc;
+  --room-surface: #fff0cc;
+}
+.study-room .workspace-stage .room-scene:has(.room-composite) { aspect-ratio: 3 / 2; }
 
 .room-character-anchor.has-reading-pose .study-art-character { transition: opacity .46s ease-in-out; }
 .room-character-anchor.has-reading-pose .companion-reading { opacity: 0; }
@@ -602,6 +623,9 @@
 .room-iso .room-furniture[data-furniture="side-table"] { left: 20%; bottom: 29%; width: 14%; height: 24%; }
 .room-iso .room-furniture[data-furniture="stool"] { left: 26%; bottom: 15%; width: 13%; height: 21%; }
 .room-scene:not([data-theme="rose"]) .studio-room.room-front :is(.room-furniture, .room-cabinet) { display: none; }
+.room-composite.room-iso .room-cabinet { left: 78%; bottom: 26%; width: 14%; height: 31%; }
+.room-composite.room-iso .room-furniture[data-furniture="side-table"] { left: 16%; bottom: 20%; width: 14%; height: 23%; }
+.room-composite.room-iso .room-furniture[data-furniture="stool"] { left: 67%; bottom: 12%; width: 12%; height: 18%; }
 .furniture-preview:not([data-furniture="cabinet"]) { filter: none; }
 
 .studio-room {

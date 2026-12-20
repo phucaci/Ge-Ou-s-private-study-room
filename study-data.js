@@ -16,20 +16,24 @@ const StudyData = (() => {
     cloud: { name: "云朵梦境屋", cabinets: ["星夜陈列柜", "蓝云矮柜"], table: "月白双层边几", stool: "星点云蓝软凳" },
     honey: { name: "蜂蜜小熊屋", cabinets: ["蜂蜜玻璃柜", "橡木三斗柜"], table: "蜂蜜橡木边几", stool: "焦糖蜂巢软凳", retired: true },
     rose: { name: "玫瑰兔兔屋", cabinets: ["玫瑰玻璃柜", "花瓣收纳柜"], table: "蔷薇花托边几", stool: "玫瑰花蕊软凳" },
+    kuromi: { name: "紫月夜读屋", bundle: { cabinet: "紫月藏书柜", "side-table": "月影双层边几", stool: "暮紫绒面凳" } },
+    pompompurin: { name: "焦糖布丁屋", bundle: { cabinet: "焦糖甜点柜", "side-table": "焦糖滴边几", stool: "布丁软凳" } },
   };
   const roomDisplaySlots = { cabinet: "柜子", "side-table": "边几", stool: "软凳" };
+  const roomBundlePrice = 80;
   const items = {
     kitty: { name: "凯蒂猫", type: "character", price: 0, icon: "🎀" },
     cinnamoroll: { name: "玉桂狗", type: "character", price: 0, icon: "☁️" },
     bear: { name: "奶油小熊", type: "character", price: 60, icon: "🧸", retired: true },
     melody: { name: "美乐蒂", type: "character", price: 80, icon: "🌷" },
-    kuromi: { name: "库洛米", type: "character", icon: "🌙", previewOnly: true },
-    pompompurin: { name: "布丁狗", type: "character", icon: "🍮", previewOnly: true },
+    kuromi: { name: "库洛米", type: "character", icon: "🌙", price: roomBundlePrice, bundleRoom: "kuromi" },
+    pompompurin: { name: "布丁狗", type: "character", icon: "🍮", price: roomBundlePrice, bundleRoom: "pompompurin" },
     "pink-bow": { name: "草莓蝴蝶结", type: "clothing", price: 40, icon: "🎀" },
     "blue-desk": { name: "蓝白书桌", type: "desk", price: 100, icon: "🪑" },
     "star-lamp": { name: "星星台灯", type: "lamp", price: 60, icon: "💡" },
     "cloud-cushion": { name: "云朵抱枕", type: "decor", price: 50, icon: "☁️" },
-    ...Object.fromEntries(Object.entries(roomFurniture).flatMap(([room, { cabinets, table, stool }]) => [
+    ...Object.fromEntries(Object.entries(roomFurniture).flatMap(([room, { cabinets, table, stool, bundle }]) => bundle ?
+      Object.entries(bundle).map(([type, name]) => [`${room}-${type}`, { name, type, room, bundled: true }]) : [
       ...cabinets.map((name, index) => {
         const art = index === 0 ? "display" : "drawers";
         return [`${room}-${art}`, { name, type: "cabinet", room, art, price: index === 0 ? 24 : 16 }];
@@ -278,10 +282,19 @@ const StudyData = (() => {
     if (!Object.hasOwn(items, id)) throw new Error("此商品当前不可购买。");
     if (state.owned.includes(id) || state.purchases.some(purchase => purchase.id === purchaseId)) return;
     const item = items[id];
-    if (item.previewOnly || item.retired || roomFurniture[item.room]?.retired) throw new Error("此商品当前不可购买。");
+    if (item.bundled || item.retired || roomFurniture[item.room]?.retired) throw new Error("此商品当前不可购买。");
     if (state.wallet.coins < item.price) throw new Error("金币不足。");
     state.wallet.coins -= item.price;
     state.owned.push(id);
+    if (item.bundleRoom) {
+      const room = item.bundleRoom;
+      state.rooms[room] ??= {};
+      for (const slot of Object.keys(roomFurniture[room].bundle)) {
+        const furnitureId = `${room}-${slot}`;
+        if (!state.owned.includes(furnitureId)) state.owned.push(furnitureId);
+        state.rooms[room][slot] ??= furnitureId;
+      }
+    }
     state.purchases.push({ id: purchaseId, itemId: id, coins: item.price, at: now });
   }
 

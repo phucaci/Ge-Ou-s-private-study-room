@@ -221,10 +221,6 @@ const StudyClock = (() => {
     return command(draft => StudyData.start(draft, {
       kind, taskId, ownerId: pageId, durationMs: modes[kind].minutes() * 60000, now: Date.now(), id: StudyData.id(),
     }), record => {
-      if (document.hidden && learning(record)) {
-        leaveStudy();
-        return;
-      }
       if (record.kind.endsWith("Break")) statusMessage.textContent = "休息一下吧。☕";
       else showQuote();
     }).finally(() => {
@@ -301,8 +297,7 @@ const StudyClock = (() => {
   window.addEventListener("focus", refresh);
   window.addEventListener("pageshow", refresh);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) leaveStudy();
-    else refresh();
+    if (!document.hidden) refresh();
   });
   window.addEventListener("pagehide", leaveStudy);
   window.addEventListener("storage", event => { if (event.key === departureKey) refresh(); });

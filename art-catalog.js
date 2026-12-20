@@ -9,13 +9,11 @@ const StudyArt = (() => {
       name: "紫月夜读屋",
       front: "kuromi-preview-front",
       iso: "kuromi-preview-iso",
-      furnishings: { cabinet: "紫月藏书柜", "side-table": "月影双层边几", stool: "暮紫绒面凳" },
     },
     pompompurin: {
       name: "焦糖布丁屋",
       front: "pompompurin-preview-front",
       iso: "pompompurin-preview-iso",
-      furnishings: { cabinet: "焦糖甜点柜", "side-table": "焦糖滴边几", stool: "布丁软凳" },
     },
   };
   const gardenArt = {
@@ -45,6 +43,11 @@ const StudyArt = (() => {
   }
 
   function placeRoom(art, theme, view) {
+    if (art.classList.contains("room-composite")) {
+      mount(art, `${studioDirectory}${roomSamples[theme][view]}.webp`, "study-art-background",
+        () => art.classList.add("has-rendered-room", "studio-room"));
+      return;
+    }
     const garden = view === "garden" && gardenArt[theme];
     if (!garden && (!roomThemes.includes(theme) || !["front", "iso"].includes(view))) return;
     const wide = view === "iso";

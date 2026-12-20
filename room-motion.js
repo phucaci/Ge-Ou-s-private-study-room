@@ -28,7 +28,7 @@
   function planCompanionAction() {
     clearTimeout(randomTimer);
     const roomPreview = scene.dataset.view === "iso" && scene.dataset.phase === "idle";
-    if (!canAnimate() || scene.dataset.view === "garden" ||
+    if (!canAnimate() || !scene.querySelector(".room-plush") || scene.dataset.view === "garden" ||
         (scene.dataset.phase !== "focus" && !roomPreview)) return;
     const token = generation;
     randomTimer = setTimeout(() => {

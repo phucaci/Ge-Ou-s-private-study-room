@@ -20,11 +20,15 @@
       color: "#fff2e6",
       views: { front: "strawberry-front", iso: "strawberry-iso", garden: "shared-garden" },
     },
+    kuromi: { label: StudyArt.roomSamples.kuromi.name, color: "#f5edf8", composite: true },
+    pompompurin: { label: StudyArt.roomSamples.pompompurin.name, color: "#fff3dc", composite: true },
   };
   const characters = {
     kitty: { label: "凯蒂猫", templateId: "room-character-kitty", room: "strawberry" },
     cinnamoroll: { label: "玉桂狗", templateId: "room-character-cinnamoroll", room: "cloud" },
     melody: { label: "美乐蒂", templateId: "room-character-cinnamoroll", room: "rose" },
+    kuromi: { label: "库洛米", room: "kuromi" },
+    pompompurin: { label: "布丁狗", room: "pompompurin" },
   };
   const characterKey = "studyRoom.character";
   const chimeKey = "studyRoom.chime";
@@ -60,9 +64,16 @@
     const character = characters[characterId];
     const themeId = character.room;
     const theme = themes[themeId];
-    const template = document.getElementById(theme.views[viewId]);
-    const content = template?.content.cloneNode(true);
-    const art = content?.querySelector(".room-art");
+    const composite = theme.composite && viewId !== "garden";
+    const viewTemplate = viewId === "garden" ? "shared-garden" : theme.views?.[viewId];
+    const template = document.getElementById(viewTemplate);
+    const content = composite ? document.createElement("div") : template?.content.cloneNode(true);
+    const art = composite ? content : content?.querySelector(".room-art");
+    if (composite) {
+      art.className = `room-art room-${viewId} room-composite`;
+      art.setAttribute("role", "group");
+      art.setAttribute("aria-label", `${character.label}的${theme.label}`);
+    }
     const anchor = art?.querySelector(".room-character-anchor");
     const characterTemplate = document.getElementById(character.templateId);
     if (anchor) {

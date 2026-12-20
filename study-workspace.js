@@ -180,10 +180,12 @@
         card.append(element("h3", `${item.icon} ${item.name}`));
         const sample = StudyArt.roomSamples[id];
         if (sample) card.append(roomSample(id, item.name, sample));
-        if (item.previewOnly) card.append(element("p", "参考样例 · 暂未开放解锁"));
-        else if (owned) card.append(element("p", item.price ? "已解锁" : "免费"));
-        else card.append(button(`解锁 · ${item.price} 金币`, () => commit("shop", `已解锁${item.name}。`, draft =>
-          StudyData.buy(draft, id, StudyData.id(), Date.now())), state.wallet.coins < item.price));
+        if (owned) card.append(element("p", item.price ? "已拥有" : "免费"));
+        else {
+          if (item.bundleRoom) card.append(element("p", "含专属房间和三件家具"));
+          card.append(button(`解锁 · ${item.price} 金币`, () => commit("shop", "", draft =>
+            StudyData.buy(draft, id, StudyData.id(), Date.now())), state.wallet.coins < item.price));
+        }
         grid.append(card);
       }
     } else if (shopCategory === "plants") {
@@ -199,7 +201,7 @@
       }
     }
     if (shopCategory === "furniture") {
-      const rooms = Object.entries(StudyData.roomFurniture).filter(([, value]) => !value.retired);
+      const rooms = Object.entries(StudyData.roomFurniture).filter(([, value]) => !value.retired && !value.bundle);
       const field = picker("挑一个房间", rooms.map(([id, value]) => [id, value.name]),
         furnitureRoom ?? scene.dataset.theme);
       field.select.addEventListener("change", () => {
@@ -246,7 +248,7 @@
     }
     const field = picker("视角", [["front", "正面"], ["iso", "斜俯视"]], "front");
     const furniture = element("ul", undefined, "shop-room-sample-furniture");
-    const furnitureImages = Object.entries(sample.furnishings ?? {}).map(([kind, name]) => {
+    const furnitureImages = Object.entries(StudyData.roomFurniture[id]?.bundle ?? {}).map(([kind, name]) => {
       const item = element("li");
       const image = element("img");
       image.alt = "";
@@ -280,7 +282,8 @@
 
   function furnitureImage(item, className) {
     const image = element("img", undefined, className);
-    const name = item.art ? `cabinet-${item.art}` : `${item.room}-${item.type}-${className === "furniture-preview" ? "iso" : scene.dataset.view}`;
+    const view = className === "furniture-preview" ? "iso" : scene.dataset.view;
+    const name = item.art ? `cabinet-${item.art}` : `${item.room}-${item.bundled ? "preview-" : ""}${item.type}-${view}`;
     image.src = `./assets/studio/${name}.webp`;
     image.dataset.room = item.room;
     image.dataset.furniture = item.type;
@@ -311,7 +314,8 @@
       drawShop(state);
       window.dispatchEvent(new CustomEvent("study:navigate", { detail: "shop" }));
     });
-    furnishings.replaceChildren(...fields, link);
+    furnishings.replaceChildren(...fields);
+    if (!StudyData.roomFurniture[theme]?.bundle) furnishings.append(link);
   }
 
   function drawHistory(state) {
