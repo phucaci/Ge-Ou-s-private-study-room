@@ -1,7 +1,7 @@
 const ROOT = new URL(self.registration.scope);
 const CACHE_PREFIX = `private-study:${ROOT.pathname}:`;
-const CACHE_NAME = CACHE_PREFIX + "v35";
-const assetVersion = "?v=studio-29";
+const CACHE_NAME = CACHE_PREFIX + "v36";
+const assetVersion = "?v=studio-30";
 const shell = [
   "timer.html", "latest.html", "icon-192.png", "icon-512.png", "icon-maskable.png", "pet.html",
   "assets/studio/coin-facepalm.svg",
